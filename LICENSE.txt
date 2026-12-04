@@ -1,0 +1,17 @@
+CommunityNest – Commercial Source Licence
+
+Copyright (c) 2026 Niranjan Hebbal Rajashekar. All rights reserved.
+
+By purchasing CommunityNest you receive a non-exclusive, perpetual licence to:
+  1. Install and use the software for your own community, association or property portfolio,
+     or for ONE client community / management company per purchase;
+  2. Modify the source code for that use;
+  3. Distribute the compiled apps (mobile, desktop and web) to the residents, owners, staff and
+     vendors of that community.
+
+You may not resell, sublicense, publish or redistribute the source code (in whole or in part),
+or offer it as a template, theme or competing product.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND. You are responsible for
+compliance with laws that apply to your use, including fair-housing, FCRA (tenant screening),
+consumer-payment, privacy, data-retention and state HOA / landlord-tenant rules.

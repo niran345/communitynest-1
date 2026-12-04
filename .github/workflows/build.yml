@@ -48,23 +48,28 @@ jobs:
       - name: Build and test API
         working-directory: backend
         run: mvn -B package
-      - name: Smoke test (start server, log in with demo account)
-        working-directory: backend
-        run: |
-          SEED_DEMO=true java -jar target/communitynest-api-${APP_VERSION}.jar --server.port=8099 > server.log 2>&1 &
-          for i in $(seq 1 60); do curl -fs http://localhost:8099/actuator/health && break; sleep 2; done
-          curl -fs -X POST http://localhost:8099/api/auth/login -H 'Content-Type: application/json' \
-            -d '{"email":"admin@demo.communitynest.app","password":"Demo@12345"}' -o login.json
-          TOKEN=$(python3 -c "import json;print(json.load(open('login.json'))['accessToken'])")
-          for p in dashboard units invoices requests vehicles visitor-passes parking-violations leases reservations "reports/aging" "stay/today" "chat/channels"; do
-            code=$(curl -s -o /dev/null -w '%{http_code}' -H "Authorization: Bearer $TOKEN" http://localhost:8099/api/$p)
-            echo "$p -> $code"; [ "$code" = "200" ] || { tail -80 server.log; exit 1; }
-          done
-          curl -fs http://localhost:8099/ | grep -q '<div id="root">'
       - name: Package
         run: cp backend/target/communitynest-api-${APP_VERSION}.jar communitynest-server.jar
       - uses: actions/upload-artifact@v4
         with: { name: server-jar, path: communitynest-server.jar }
+      - name: Smoke test (start server, log in with demo account, call every module)
+        working-directory: backend
+        run: |
+          SEED_DEMO=true java -jar target/communitynest-api-${APP_VERSION}.jar --server.port=8099 > server.log 2>&1 &
+          ok=0
+          for i in $(seq 1 90); do if curl -fs http://localhost:8099/actuator/health; then ok=1; break; fi; sleep 2; done
+          if [ "$ok" != 1 ]; then echo "Server did not start"; tail -200 server.log; exit 1; fi
+          curl -fs -X POST http://localhost:8099/api/auth/login -H 'Content-Type: application/json' \
+            -d '{"email":"admin@demo.communitynest.app","password":"Demo@12345"}' -o login.json || { tail -100 server.log; exit 1; }
+          TOKEN=$(python3 -c "import json;print(json.load(open('login.json'))['accessToken'])")
+          fail=0
+          for p in dashboard units invoices requests vehicles visitor-passes parking-violations parking-spaces parking-permits leases applications move-checklists inspections documents amenities bookings announcements events polls listings vendors expenses budgets recurring-charges reservations rate-rules housekeeping webhooks gate-logs users directory notifications community "reports/aging" "reports/rent-roll" "reports/income-statement?from=2026-01-01&to=2026-12-31" "reports/budget-vs-actual?year=2026" "stay/today" "chat/channels" "parking/summary" "vehicles/lookup?plate=TAB1000" "integrations/audit-log"; do
+            code=$(curl -s -o /tmp/out.json -w '%{http_code}' -H "Authorization: Bearer $TOKEN" "http://localhost:8099/api/$p")
+            echo "$p -> $code"
+            if [ "$code" != "200" ]; then fail=1; head -c 400 /tmp/out.json; echo; fi
+          done
+          curl -fs http://localhost:8099/ | grep -q '<div id="root">' || { echo "web app not served"; fail=1; }
+          if [ "$fail" = 1 ]; then grep -E "ERROR|Exception" -A6 server.log | head -150; exit 1; fi
 
   docker:
     needs: server
