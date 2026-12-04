@@ -1,0 +1,14 @@
+node_modules/
+dist/
+target/
+data/
+release/
+*.log
+.env
+web/android/
+web/ios/
+desktop/resources/server/
+desktop/resources/demo/
+.DS_Store
+.idea/
+.vscode/

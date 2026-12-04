@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'self' 'unsafe-inline'; script-src 'self' 'unsafe-inline'" />
+<title>CommunityNest</title>
+<style>
+  * { box-sizing: border-box; }
+  body { margin: 0; font-family: Inter, -apple-system, "Segoe UI", Roboto, sans-serif; background: radial-gradient(1200px 700px at 0% 0%, #4F7BFF 0%, #2440C9 40%, #121A55 100%); color: #fff; min-height: 100vh; display: grid; place-items: center; padding: 30px; }
+  .wrap { width: 100%; max-width: 920px; }
+  .logo { display: flex; align-items: center; gap: 12px; font-weight: 800; font-size: 22px; margin-bottom: 8px; }
+  .logo svg { width: 44px; height: 44px; }
+  h1 { font-size: 34px; margin: 20px 0 6px; letter-spacing: -.02em; }
+  p.lead { opacity: .8; margin: 0 0 28px; font-size: 16px; }
+  .cards { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
+  .card { background: #fff; color: #121826; border-radius: 18px; padding: 22px; display: flex; flex-direction: column; gap: 10px; box-shadow: 0 30px 60px -20px rgba(0,0,0,.45); }
+  .card h2 { margin: 0; font-size: 17px; }
+  .card p { margin: 0; color: #5A6478; font-size: 13.5px; line-height: 1.5; flex: 1; }
+  .ico { width: 44px; height: 44px; border-radius: 12px; display: grid; place-items: center; font-size: 22px; }
+  button { height: 42px; border-radius: 11px; border: 0; font: inherit; font-weight: 700; cursor: pointer; background: #2F5BEA; color: #fff; }
+  button.alt { background: #EEF2FF; color: #2F5BEA; }
+  input { height: 40px; border: 1px solid #D5D9E3; border-radius: 10px; padding: 0 12px; font: inherit; width: 100%; }
+  label.chk { font-size: 12.5px; color: #4A5468; display: flex; gap: 8px; align-items: center; }
+  .starting { text-align: center; }
+  .spinner { width: 46px; height: 46px; border: 4px solid rgba(255,255,255,.25); border-top-color: #fff; border-radius: 50%; animation: spin 1s linear infinite; margin: 30px auto; }
+  @keyframes spin { to { transform: rotate(360deg); } }
+  .foot { margin-top: 22px; opacity: .65; font-size: 12px; }
+  @media (max-width: 820px) { .cards { grid-template-columns: 1fr; } }
+</style>
+</head>
+<body>
+<div class="wrap" id="choose">
+  <div class="logo">
+    <svg viewBox="0 0 512 512"><rect width="512" height="512" rx="116" fill="#fff"/><path d="M256 104 92 236v26h40v146h96v-96h56v96h96V262h40v-26z" fill="#2F5BEA"/></svg>
+    CommunityNest
+  </div>
+  <h1>Welcome! How would you like to start?</h1>
+  <p class="lead">You can change this any time from the CommunityNest menu.</p>
+  <div class="cards">
+    <div class="card">
+      <div class="ico" style="background:#E7F7EE">💻</div>
+      <h2>Run my community on this computer</h2>
+      <p>Everything installs and runs here — no hosting needed. Great for the office PC of a small or medium community. Data stays on this computer.</p>
+      <label class="chk"><input type="checkbox" id="share" style="width:auto;height:auto"> Let phones on my Wi-Fi connect</label>
+      <button onclick="go({mode:'local', shareOnNetwork: document.getElementById('share').checked})">Start here</button>
+    </div>
+    <div class="card">
+      <div class="ico" style="background:#E8F0FE">☁️</div>
+      <h2>Connect to my community's server</h2>
+      <p>Use the address of your community's CommunityNest server (for example your AWS deployment).</p>
+      <input id="url" placeholder="https://community.example.com" />
+      <button onclick="go({mode:'remote', serverUrl: document.getElementById('url').value})">Connect</button>
+    </div>
+    <div class="card">
+      <div class="ico" style="background:#F1EAFE">✨</div>
+      <h2>Try the demo</h2>
+      <p>Explore every feature with a sample community: dues, leases, maintenance, visitors, vehicles & parking, short stays and more.</p>
+      <button class="alt" onclick="go({mode:'demo'})">Open demo</button>
+    </div>
+  </div>
+  <div class="foot" id="ver"></div>
+</div>
+<div class="wrap starting" id="starting" style="display:none">
+  <div class="logo" style="justify-content:center">CommunityNest</div>
+  <div class="spinner"></div>
+  <h1 style="font-size:24px">Starting your community server…</h1>
+  <p class="lead">The first start takes about 20–40 seconds while the database is created.</p>
+</div>
+<script>
+  if (location.hash === '#starting') { document.getElementById('choose').style.display = 'none'; document.getElementById('starting').style.display = 'block'; }
+  function go(choice) {
+    if (choice.mode === 'remote' && !choice.serverUrl.trim()) { document.getElementById('url').focus(); return; }
+    window.desktop.choose(choice);
+  }
+  window.desktop && window.desktop.info().then(i => document.getElementById('ver').textContent = 'Version ' + i.version);
+</script>
+</body>
+</html>

@@ -1,0 +1,40 @@
+# Production-style stack on one server: PostgreSQL + CommunityNest.
+#   1. copy .env.example to .env and fill it in
+#   2. docker compose up -d
+#   3. open http://SERVER:8080  (put it behind HTTPS – see docs/DEPLOYMENT.md)
+services:
+  db:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: communitynest
+      POSTGRES_USER: communitynest
+      POSTGRES_PASSWORD: ${DB_PASSWORD:-change-me}
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U communitynest"]
+      interval: 10s
+      retries: 10
+
+  app:
+    build: .
+    image: communitynest:1.0.0
+    restart: unless-stopped
+    depends_on:
+      db:
+        condition: service_healthy
+    env_file: .env
+    environment:
+      SPRING_PROFILES_ACTIVE: prod
+      DB_URL: jdbc:postgresql://db:5432/communitynest
+      DB_USER: communitynest
+      DB_PASSWORD: ${DB_PASSWORD:-change-me}
+    ports:
+      - "8080:8080"
+    volumes:
+      - uploads:/app/data
+
+volumes:
+  pgdata:
+  uploads:

@@ -1,0 +1,110 @@
+server:
+  port: ${PORT:8080}
+  compression:
+    enabled: true
+  forward-headers-strategy: framework
+
+spring:
+  application:
+    name: communitynest-api
+  profiles:
+    active: ${SPRING_PROFILES_ACTIVE:dev}
+  jpa:
+    open-in-view: false
+    hibernate:
+      ddl-auto: ${DDL_AUTO:update}
+    properties:
+      hibernate:
+        jdbc.batch_size: 50
+        order_inserts: true
+  servlet:
+    multipart:
+      max-file-size: 25MB
+      max-request-size: 30MB
+  jackson:
+    default-property-inclusion: non_null
+    serialization:
+      write-dates-as-timestamps: false
+
+app:
+  name: CommunityNest
+  jwt:
+    secret: ${JWT_SECRET:change-me-to-a-long-random-secret-of-at-least-64-characters-0123456789}
+    access-ttl-minutes: ${JWT_ACCESS_TTL:60}
+    refresh-ttl-days: ${JWT_REFRESH_TTL:30}
+  cors-origins: ${CORS_ORIGINS:http://localhost:5173,http://localhost:4173,app://communitynest}
+  seed-demo: ${SEED_DEMO:true}
+  public-url: ${PUBLIC_URL:http://localhost:5173}
+  stripe:
+    secret-key: ${STRIPE_SECRET_KEY:}
+    webhook-secret: ${STRIPE_WEBHOOK_SECRET:}
+    currency: usd
+  aws:
+    region: ${AWS_REGION:us-east-1}
+    s3-bucket: ${S3_BUCKET:}
+    ses-from: ${SES_FROM:}
+    sns-enabled: ${SNS_ENABLED:false}
+    sns-android-app-arn: ${SNS_ANDROID_APP_ARN:}
+    sns-ios-app-arn: ${SNS_IOS_APP_ARN:}
+  storage:
+    local-dir: ${LOCAL_STORAGE_DIR:./data/uploads}
+  billing:
+    late-fee-cents: ${LATE_FEE_CENTS:2500}
+    grace-days: ${GRACE_DAYS:15}
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info
+  endpoint:
+    health:
+      probes:
+        enabled: true
+
+springdoc:
+  swagger-ui:
+    path: /swagger-ui.html
+
+---
+spring:
+  config:
+    activate:
+      on-profile: dev
+  datasource:
+    url: jdbc:h2:file:./data/communitynest;MODE=PostgreSQL;AUTO_SERVER=TRUE
+    username: sa
+    password:
+  h2:
+    console:
+      enabled: true
+
+---
+# Used by the desktop app's "Run my community on this computer" mode
+spring:
+  config:
+    activate:
+      on-profile: local
+  datasource:
+    url: jdbc:h2:file:${DATA_DIR:./data}/communitynest;MODE=PostgreSQL
+    username: sa
+    password:
+app:
+  seed-demo: ${SEED_DEMO:false}
+  storage:
+    local-dir: ${DATA_DIR:./data}/uploads
+
+---
+spring:
+  config:
+    activate:
+      on-profile: prod
+  datasource:
+    url: ${DB_URL:jdbc:postgresql://localhost:5432/communitynest}
+    username: ${DB_USER:communitynest}
+    password: ${DB_PASSWORD:communitynest}
+    hikari:
+      maximum-pool-size: ${DB_POOL:20}
+      minimum-idle: 5
+app:
+  seed-demo: ${SEED_DEMO:false}
