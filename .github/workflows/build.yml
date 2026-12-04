@@ -150,8 +150,8 @@ jobs:
       matrix:
         include:
           - { os: windows-latest, flags: '--win --x64', arch: x64, name: windows }
-          - { os: macos-14, flags: '--mac --arm64', arch: aarch64, name: mac-arm64 }
-          - { os: macos-14, flags: '--mac --x64', arch: x64, name: mac-x64 }
+          - { os: macos-15, flags: '--mac --arm64', arch: aarch64, name: mac-arm64 }
+          - { os: macos-15, flags: '--mac --x64', arch: x64, name: mac-x64 }
           - { os: ubuntu-latest, flags: '--linux --x64', arch: x64, name: linux }
     runs-on: ${{ matrix.os }}
     steps:

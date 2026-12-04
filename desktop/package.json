@@ -3,7 +3,10 @@
   "productName": "CommunityNest",
   "version": "1.0.0",
   "description": "CommunityNest for Windows, macOS and Linux",
-  "author": "CommunityNest",
+  "author": {
+    "name": "CommunityNest",
+    "email": "support@communitynest.app"
+  },
   "license": "SEE LICENSE IN LICENSE.txt",
   "main": "main.js",
   "scripts": {
@@ -86,5 +89,6 @@
       "icon": "build/icon.png",
       "maintainer": "CommunityNest"
     }
-  }
+  },
+  "homepage": "https://github.com/niran345/communitynest-1"
 }

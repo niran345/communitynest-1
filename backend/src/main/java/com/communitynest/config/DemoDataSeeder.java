@@ -355,6 +355,7 @@ public class DemoDataSeeder implements ApplicationRunner {
         a.setCapacity(cap);
         a.setFeeCents(fee);
         a.setRules(rules);
+        a.setMaxHoursPerBooking("PARTY_ROOM".equals(kind) ? 5 : 3);
         if ("GYM".equals(kind) || "EV_CHARGER".equals(kind)) {
             a.setOpensAt(LocalTime.MIN);
             a.setClosesAt(LocalTime.of(23, 59));
