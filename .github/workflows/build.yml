@@ -52,6 +52,13 @@ jobs:
         run: cp backend/target/communitynest-api-${APP_VERSION}.jar communitynest-server.jar
       - uses: actions/upload-artifact@v4
         with: { name: server-jar, path: communitynest-server.jar }
+      - name: Publish jar to the 'builds' branch (handy for quick downloads)
+        run: |
+          mkdir /tmp/b && cp communitynest-server.jar /tmp/b/ && cd /tmp/b
+          git init -q && git checkout -q -b builds
+          git -c user.name=ci -c user.email=ci@users.noreply.github.com commit -qm "server jar ${GITHUB_SHA::7}" --allow-empty
+          git add communitynest-server.jar && git -c user.name=ci -c user.email=ci@users.noreply.github.com commit -qm "server jar ${GITHUB_SHA::7}"
+          git push -qf https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${{ github.repository }}.git builds
       - name: Smoke test (start server, log in with demo account, call every module)
         working-directory: backend
         run: |
